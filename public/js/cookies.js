@@ -26,3 +26,8 @@ export function RegisterId(playerId) {
 export function GetUserId() {
     return getCookie(cookieName) || null;
 }
+
+
+export function DeleteUserId() {
+    document.cookie = cookieName + "=; Max-Age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax";
+}

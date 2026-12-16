@@ -1,4 +1,5 @@
 import socket from "/js/clientSocket.js";
+import DeleteUserId from "/js/cookies.js";
 
 const UserType = {
     HOST: 1,
@@ -8,13 +9,14 @@ const UserType = {
 export function LobbyView() {
     return (
         "<div>" +
-            "<h2>Lobby</h2>" +
-            '<h3 id="greetingMessage"></h3>' +
-            '<h4 id="pinMessage"></h4>' +
-            "<label>Jugadores</label>" +
-            '<ul id="players"></ul>' +
-            '<button id="startGame" type="button" class="btn btn-primary">Iniciar juego</button>' +
-            '<div id="clientMessage" class="container"><b>Esperando Host para iniciar el juego</b></div>' +
+        "<h2>Lobby</h2>" +
+        '<h3 id="greetingMessage"></h3>' +
+        '<h4 id="pinMessage"></h4>' +
+        "<label>Jugadores</label>" +
+        '<ul id="players"></ul>' +
+        '<button id="startGame" type="button" class="btn btn-primary">Iniciar juego</button>' +
+        '<div id="clientMessage" class="container"><b>Esperando Host para iniciar el juego</b></div>' +
+        '<button id="leaveLobby" type="button" class="btn btn-danger">Salir del lobby</button>' +
         "</div>"
     );
 }
@@ -24,9 +26,17 @@ export function bindLobbyEvents(userType, pin, nickname) {
     document.getElementById("pinMessage").textContent = "PIN " + (pin || "");
 
     const startButton = document.getElementById("startGame");
+    const leaveButton = document.getElementById("leaveLobby");
     const clientMessage = document.getElementById("clientMessage");
     startButton.style.visibility = "hidden";
     clientMessage.style.visibility = "hidden";
+
+    leaveButton.addEventListener("click", () => {
+        let playerId = GetUserId();
+        DeleteUserId();
+
+        socket.emit("leaveLobby", { playerId });
+    })
 
     if (userType === UserType.HOST) {
         startButton.style.visibility = "visible";

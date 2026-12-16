@@ -181,6 +181,28 @@ function registerSocketEvents(io, socket) {
         }
     });
 
+    socket.on("leaveLobby", () => {
+        const playerId = data.playerId;
+
+        let nickname = ""
+
+        for (const [pin, lobby] of Object.entries(lobbies)) {
+            const player = findPlayerBySocket(lobby, socket.id);
+            nickname = player.nickname;
+            if (!player) {
+                continue;
+            }
+
+            lobby.players.forEach((item, index) => {
+                if (item === player) {
+                    lobby.players.splice(index, 1);
+                }
+            })
+        }
+
+        socket.emit("returnHome", { nickname });
+    })
+
     socket.on("gameStart", (data = {}) => {
         const pin = typeof data.pin === "string" ? data.pin.trim() : "";
         const lobby = lobbies[pin];

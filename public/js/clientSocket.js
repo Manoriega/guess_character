@@ -50,6 +50,13 @@ socket.on("sessionResumed", data => {
     updatePlayers(data.players);
 });
 
+socket.on("returnHome", data => {
+    navigate({
+        name: "home",
+        nickname: data.nickname
+    });
+});
+
 socket.on("sessionNotFound", () => {
     playerId = null;
 });
