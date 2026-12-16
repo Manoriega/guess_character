@@ -1,16 +1,23 @@
 import socket from "/js/clientSocket.js";
+import { i18n } from "../lang.js";
 
 const MAX_CHARACTERS = 100;
 
 export function CharactersView() {
     return (
         '<div class="container">' +
-            "<h2>Registra tus personajes</h2>" +
-            '<button id="addCharacter" type="button" class="btn btn-primary">Agregar Otro Personaje</button>' +
+            "<h2>" + i18n("registerCharacters") + "</h2>" +
+            '<button id="addCharacter" type="button" class="btn btn-primary">' +
+                i18n("addCharacter") +
+            "</button>" +
             '<ul id="charactersList"></ul>' +
             '<div class="d-flex justify-content-end">' +
-                '<button id="readyButton" type="button" class="btn btn-success">Listo</button>' +
-                '<button id="notReadyButton" type="button" class="btn btn-danger">No estoy listo</button>' +
+                '<button id="readyButton" type="button" class="btn btn-success">' +
+                    i18n("ready") +
+                "</button>" +
+                '<button id="notReadyButton" type="button" class="btn btn-danger">' +
+                    i18n("notReady") +
+                "</button>" +
             "</div>" +
         "</div>"
     );
@@ -23,14 +30,14 @@ function createCharacterInput(index) {
 
     const label = document.createElement("label");
     label.htmlFor = "character" + index;
-    label.textContent = "Personaje " + (index + 1);
+    label.textContent = i18n("character") + " " + (index + 1);
 
     const input = document.createElement("input");
     input.type = "text";
     input.className = "form-control";
     input.name = "character" + index;
     input.id = "character" + index;
-    input.placeholder = "NombrePersonaje";
+    input.placeholder = i18n("characterName");
 
     group.appendChild(label);
     group.appendChild(input);
@@ -52,7 +59,7 @@ export function bindCharactersEvents(pin) {
     addCharacterButton.addEventListener("click", () => {
         const count = characterList.getElementsByTagName("li").length;
         if (count >= MAX_CHARACTERS) {
-            window.alert("Puedes registrar hasta 100 personajes.");
+            window.alert(i18n("characterLimit"));
             return;
         }
         characterList.appendChild(createCharacterInput(count));
@@ -70,7 +77,7 @@ export function bindCharactersEvents(pin) {
         for (const input of inputs) {
             const character = input.value.trim();
             if (!character) {
-                window.alert("Falta escribir algún nombre de personaje");
+                window.alert(i18n("missingCharacterName"));
                 return;
             }
             characters.push(character);

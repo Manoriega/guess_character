@@ -24,8 +24,13 @@ export function navigate(view) {
 
         case "game":
             app.innerHTML = GameView();
-            bindGameEvents(view.assignment, view.nickname, view.pin, view.alreadyGuessed);
-            document.getElementById("roundNumber").textContent = "Ronda " + view.roundNumber;
+            bindGameEvents(
+                view.assignment,
+                view.nickname,
+                view.pin,
+                view.alreadyGuessed,
+                view.roundNumber
+            );
             break;
     }
 }

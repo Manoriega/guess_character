@@ -1,4 +1,5 @@
 import socket from "/js/clientSocket.js";
+import { i18n } from "../lang.js";
 
 const UserType = {
     HOST: 1,
@@ -8,21 +9,29 @@ const UserType = {
 export function LobbyView() {
     return (
         "<div>" +
-        "<h2>Lobby</h2>" +
-        '<h3 id="greetingMessage"></h3>' +
-        '<h4 id="pinMessage"></h4>' +
-        "<label>Jugadores</label>" +
-        '<ul id="players"></ul>' +
-        '<button id="startGame" type="button" class="btn btn-primary">Iniciar juego</button>' +
-        '<div id="clientMessage" class="container"><b>Esperando Host para iniciar el juego</b></div>' +
-        '<button id="leaveLobby" type="button" class="btn btn-danger">Salir del lobby</button>' +
+            "<h2>" + i18n("lobby") + "</h2>" +
+            '<h3 id="greetingMessage"></h3>' +
+            '<h4 id="pinMessage"></h4>' +
+            "<label>" + i18n("players") + "</label>" +
+            '<ul id="players"></ul>' +
+            '<button id="startGame" type="button" class="btn btn-primary">' +
+                i18n("startGame") +
+            "</button>" +
+            '<div id="clientMessage" class="container"><b>' +
+                i18n("waitingHost") +
+            "</b></div>" +
+            '<button id="leaveLobby" type="button" class="btn btn-danger">' +
+                i18n("exitLobby") +
+            "</button>" +
         "</div>"
     );
 }
 
 export function bindLobbyEvents(userType, pin, nickname) {
-    document.getElementById("greetingMessage").textContent = "Hola " + (nickname || "");
-    document.getElementById("pinMessage").textContent = "PIN " + (pin || "");
+    document.getElementById("greetingMessage").textContent =
+        i18n("hello") + " " + (nickname || "");
+    document.getElementById("pinMessage").textContent =
+        i18n("pin") + " " + (pin || "");
 
     const startButton = document.getElementById("startGame");
     const leaveButton = document.getElementById("leaveLobby");
@@ -39,7 +48,7 @@ export function bindLobbyEvents(userType, pin, nickname) {
         startButton.addEventListener("click", () => {
             const playersCount = document.getElementById("players").getElementsByTagName("li").length;
             if (playersCount < 2) {
-                window.alert("Necesitas más jugadores para empezar.");
+                window.alert(i18n("needMorePlayers"));
                 return;
             }
             socket.emit("gameStart", { pin });
@@ -59,7 +68,7 @@ export function updatePlayers(players) {
     players.forEach(player => {
         const item = document.createElement("li");
         item.textContent = player.nickname +
-            (player.connected === false ? " (desconectado)" : "");
+            (player.connected === false ? " (" + i18n("disconnected") + ")" : "");
         playersList.appendChild(item);
     });
 }
