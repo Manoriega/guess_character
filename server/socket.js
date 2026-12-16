@@ -28,6 +28,17 @@ function emitPlayers(io, pin, lobby) {
     io.to(pin).emit("playersUpdated", { players: playersForClient(lobby) });
 }
 
+function closeLobby(io, socket, pin, lobby) {
+    socket.to(pin).emit("lobbyClosed");
+    for (const player of lobby.players) {
+        const memberSocket = player.socketId && io.sockets.sockets.get(player.socketId);
+        if (memberSocket) {
+            memberSocket.leave(pin);
+        }
+    }
+    delete lobbies[pin];
+}
+
 function findPlayerBySocket(lobby, socketId) {
     return lobby.players.find(player => player.socketId === socketId);
 }
@@ -181,27 +192,32 @@ function registerSocketEvents(io, socket) {
         }
     });
 
-    socket.on("leaveLobby", () => {
-        const playerId = data.playerId;
+    socket.on("leaveLobby", (data = {}) => {
+        const pin = typeof data.pin === "string" ? data.pin.trim() : "";
+        const lobby = lobbies[pin];
+        const player = lobby && findPlayerBySocket(lobby, socket.id);
 
-        let nickname = ""
+        if (!lobby || !player) {
+            socket.emit("lobbyError", { message: "No formas parte de este lobby." });
+            return;
+        }
 
-        for (const [pin, lobby] of Object.entries(lobbies)) {
-            const player = findPlayerBySocket(lobby, socket.id);
-            nickname = player.nickname;
-            if (!player) {
-                continue;
+        const nickname = player.nickname;
+        if (player.userType === UserType.HOST) {
+            closeLobby(io, socket, pin, lobby);
+        } else {
+            lobby.players = lobby.players.filter(member => member.playerId !== player.playerId);
+            lobby.RemoveCharacters(player.playerId);
+            if (lobby.currentRound) {
+                lobby.currentRound.RemovePlayer(player.playerId);
             }
-
-            lobby.players.forEach((item, index) => {
-                if (item === player) {
-                    lobby.players.splice(index, 1);
-                }
-            })
+            socket.leave(pin);
+            emitPlayers(io, pin, lobby);
+            advanceRoundIfReady(io, pin, lobby);
         }
 
         socket.emit("returnHome", { nickname });
-    })
+    });
 
     socket.on("gameStart", (data = {}) => {
         const pin = typeof data.pin === "string" ? data.pin.trim() : "";
@@ -322,8 +338,7 @@ function registerSocketEvents(io, socket) {
         }
 
         if (player.userType === UserType.HOST) {
-            socket.to(pin).emit("lobbyClosed");
-            delete lobbies[pin];
+            closeLobby(io, socket, pin, lobby);
         } else {
             lobby.players = lobby.players.filter(member => member.playerId !== player.playerId);
             lobby.RemoveCharacters(player.playerId);

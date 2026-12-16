@@ -1,6 +1,6 @@
 import { updatePlayers } from "/js/views/lobby.js";
 import { navigate } from "/js/app.js";
-import { RegisterId, GetUserId } from "./cookies.js";
+import { RegisterId, GetUserId, DeleteUserId } from "./cookies.js";
 
 const socket = io();
 let MyUser = null;
@@ -51,6 +51,9 @@ socket.on("sessionResumed", data => {
 });
 
 socket.on("returnHome", data => {
+    playerId = null;
+    MyUser = null;
+    DeleteUserId();
     navigate({
         name: "home",
         nickname: data.nickname
@@ -86,6 +89,7 @@ socket.on("lobbyClosed", () => {
     window.alert("El host cerró el lobby.");
     MyUser = null;
     playerId = null;
+    DeleteUserId();
     navigate({ name: "home" });
 });
 

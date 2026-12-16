@@ -1,5 +1,4 @@
 import socket from "/js/clientSocket.js";
-import DeleteUserId from "/js/cookies.js";
 
 const UserType = {
     HOST: 1,
@@ -32,11 +31,8 @@ export function bindLobbyEvents(userType, pin, nickname) {
     clientMessage.style.visibility = "hidden";
 
     leaveButton.addEventListener("click", () => {
-        let playerId = GetUserId();
-        DeleteUserId();
-
-        socket.emit("leaveLobby", { playerId });
-    })
+        socket.emit("leaveLobby", { pin });
+    });
 
     if (userType === UserType.HOST) {
         startButton.style.visibility = "visible";
