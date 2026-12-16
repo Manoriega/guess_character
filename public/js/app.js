@@ -1,43 +1,33 @@
 import { bindCharactersEvents, CharactersView } from "./views/characters.js";
 import { bindGameEvents, GameView } from "./views/game.js";
-import {
-    HomeView,
-    bindHomeEvents
-}
-from "./views/home.js";
-
+import { HomeView, bindHomeEvents } from "./views/home.js";
 import { LobbyView, bindLobbyEvents } from "./views/lobby.js";
 
 const app = document.getElementById("app");
 
-export function navigate(view){
-    console.log(view);
-    
-    switch(view.name) {
+export function navigate(view) {
+    switch (view.name) {
         case "home":
             app.innerHTML = HomeView();
-
-            bindHomeEvents(view.playerId);
+            bindHomeEvents(view.nickname);
             break;
-        
+
         case "lobby":
-            app.innerHTML = LobbyView(view.pin, view.nickname);
-
-            bindLobbyEvents(view.userType, view.pin);
+            app.innerHTML = LobbyView();
+            bindLobbyEvents(view.userType, view.pin, view.nickname);
             break;
-        
+
         case "characters":
             app.innerHTML = CharactersView();
-            bindCharactersEvents(view.pin, view.playerId);
+            bindCharactersEvents(view.pin);
             break;
-        
+
         case "game":
-            app.innerHTML = GameView(view.nickname, view.roundNumber);
-            bindGameEvents(view.assignment, view.nickname, view.pin);
+            app.innerHTML = GameView();
+            bindGameEvents(view.assignment, view.nickname, view.pin, view.alreadyGuessed);
+            document.getElementById("roundNumber").textContent = "Ronda " + view.roundNumber;
             break;
     }
 }
 
-navigate({
-    name: "home"
-})
+navigate({ name: "home" });

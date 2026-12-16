@@ -3,57 +3,43 @@ import { navigate } from "/js/app.js";
 import { RegisterId, GetUserId } from "./cookies.js";
 
 const socket = io();
+let MyUser = null;
+let playerId = GetUserId();
 
-var MyUser = null;
-
-let playerId = GetUserId()
-
-if (!playerId) {
-    playerId = crypto.randomUUID();
-    RegisterId(playerId)
-}
-
-socket.on("connect", () => {    
-    console.log("Conectado al servidor:", socket.id);
-    
-    socket.emit("resumeSession", {
-        playerId
-    })
-})
-
-socket.on("lobbyCreated", (data) => {
-    MyUser = {
-        nickname: data.nickname,
-        userType: data.userType
+socket.on("connect", () => {
+    if (playerId) {
+        socket.emit("resumeSession", { playerId });
     }
-    navigate({
-        name: "lobby",
-        pin: data.pin,
-        nickname: data.nickname,
-        userType: data.userType
-    })
-})
-
-socket.on("lobbyJoined", (data) => {
-    MyUser = {
-        nickname: data.nickname,
-        userType: data.userType
-    }
-    navigate({
-        name: "lobby",
-        pin: data.pin,
-        nickname: data.nickname,
-        userType: data.userType
-    })
 });
 
-socket.on("sessionResumed", (data) => {
-    MyUser = {
+socket.on("lobbyCreated", data => {
+    playerId = data.playerId;
+    RegisterId(playerId);
+    MyUser = { nickname: data.nickname, userType: data.userType };
+    navigate({
+        name: "lobby",
+        pin: data.pin,
         nickname: data.nickname,
         userType: data.userType
-    };
+    });
+});
 
-    console.log("Sesión recuperada:", data);
+socket.on("lobbyJoined", data => {
+    playerId = data.playerId;
+    RegisterId(playerId);
+    MyUser = { nickname: data.nickname, userType: data.userType };
+    navigate({
+        name: "lobby",
+        pin: data.pin,
+        nickname: data.nickname,
+        userType: data.userType
+    });
+});
+
+socket.on("sessionResumed", data => {
+    playerId = data.playerId;
+    RegisterId(playerId);
+    MyUser = { nickname: data.nickname, userType: data.userType };
 
     navigate({
         name: "lobby",
@@ -61,73 +47,62 @@ socket.on("sessionResumed", (data) => {
         nickname: data.nickname,
         userType: data.userType
     });
-
-    updatePlayers(data.players)
-})
-
-socket.on("sessionNotFound", () => {
-    console.log("No existe una sesión anterior.");
+    updatePlayers(data.players);
 });
 
-socket.on("lobbyError", (data) => {
-    window.alert(data.message);
-    var pinInput = document.getElementById("pin");
-    if (pinInput)
-        document.getElementById("pin").value = "";
+socket.on("sessionNotFound", () => {
+    playerId = null;
+});
 
-    if (data.navigate) {
+socket.on("lobbyError", data => {
+    window.alert(data.message);
+    const pinInput = document.getElementById("pin");
+    if (pinInput) {
+        pinInput.value = "";
+    }
+
+    if (data.navigate && MyUser) {
         navigate({
             name: data.navigate.name,
             pin: data.navigate.pin,
             nickname: MyUser.nickname,
             userType: MyUser.userType
-        })
-        
-        if (data.navigate.name == "lobby"){
-            updatePlayers(data.players);
+        });
 
+        if (data.navigate.name === "lobby") {
+            updatePlayers(data.players || []);
         }
     }
-})
+});
 
 socket.on("lobbyClosed", () => {
-    window.alert("El host se desconectó");
-    navigate({
-        name: "home"        
-    })
-})
+    window.alert("El host cerró el lobby.");
+    MyUser = null;
+    playerId = null;
+    navigate({ name: "home" });
+});
 
-socket.on("playersUpdated", (data) => {
-    console.log("Jugadores actualizados:", data.players);
-
+socket.on("playersUpdated", data => {
     updatePlayers(data.players);
-})
+});
 
-socket.on("registerCharacters", (data) => {
-    console.log("Navigate to register characters", data.players);
+socket.on("registerCharacters", data => {
     navigate({
         name: "characters",
-        pin: data.pin,
-        playerId: socket.id
-    })
-})
+        pin: data.pin
+    });
+});
 
-socket.on("roundStart", (data) => {
-    const {pin, roundInfo} = data;
-    console.log(roundInfo);
-    const assignment = roundInfo.assignment;
-    const nickname = assignment[socket.id].nickname;    
-
-    // Remove my character from my list    
-    delete assignment[socket.id];    
-
+socket.on("roundStart", data => {
+    const { pin, roundInfo } = data;
     navigate({
         name: "game",
         roundNumber: roundInfo.roundNum,
         pin,
-        nickname,
-        assignment
+        nickname: data.nickname,
+        assignment: roundInfo.assignment,
+        alreadyGuessed: data.alreadyGuessed
     });
-})
+});
 
 export default socket;

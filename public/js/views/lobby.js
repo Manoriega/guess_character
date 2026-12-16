@@ -3,71 +3,57 @@ import socket from "/js/clientSocket.js";
 const UserType = {
     HOST: 1,
     CLIENT: 2
+};
+
+export function LobbyView() {
+    return (
+        "<div>" +
+            "<h2>Lobby</h2>" +
+            '<h3 id="greetingMessage"></h3>' +
+            '<h4 id="pinMessage"></h4>' +
+            "<label>Jugadores</label>" +
+            '<ul id="players"></ul>' +
+            '<button id="startGame" type="button" class="btn btn-primary">Iniciar juego</button>' +
+            '<div id="clientMessage" class="container"><b>Esperando Host para iniciar el juego</b></div>' +
+        "</div>"
+    );
 }
 
-export function LobbyView(pin, nickname) {
-    return `
-        <div>
-            <h2>Lobby</h2>
+export function bindLobbyEvents(userType, pin, nickname) {
+    document.getElementById("greetingMessage").textContent = "Hola " + (nickname || "");
+    document.getElementById("pinMessage").textContent = "PIN " + (pin || "");
 
-            <h3 id="greetingMessage">Hola ${nickname}</h3>
-            <h4 id="pinMessage">PIN ${pin}</h4>
-
-            <label>Jugadores</label>
-            <ul id="players"></ul>
-
-            <button id="startGame" type="button" class="btn btn-primary">Iniciar juego</button>
-
-            <div id="clientMessage" class="container">
-                <b>Esperando Host para iniciar el juego</b>
-            </div>
-
-        </div>
-    `;
-}
-
-export function bindLobbyEvents(userType, pin) {
-    const startBtn = document.getElementById("startGame");
+    const startButton = document.getElementById("startGame");
     const clientMessage = document.getElementById("clientMessage");
-    const playersList = document.getElementById("players");
-    startBtn.style.visibility = "hidden";
+    startButton.style.visibility = "hidden";
     clientMessage.style.visibility = "hidden";
-    if (userType === UserType.HOST) {
-        console.log("Player is the host");
-        startBtn.style.visibility = "visible";
 
-        
-        startBtn.addEventListener("click", () => {
-            console.log("Player wants to start game")
-            let playersCount = playersList.getElementsByTagName("li").length
-            if (playersCount < 2){
+    if (userType === UserType.HOST) {
+        startButton.style.visibility = "visible";
+        startButton.addEventListener("click", () => {
+            const playersCount = document.getElementById("players").getElementsByTagName("li").length;
+            if (playersCount < 2) {
                 window.alert("Necesitas más jugadores para empezar.");
                 return;
-            }                
-            
-            socket.emit("gameStart", {
-                pin
-            });
-        })
-    }
-    else {
-        console.log("Player is client");
+            }
+            socket.emit("gameStart", { pin });
+        });
+    } else {
         clientMessage.style.visibility = "visible";
     }
 }
 
 export function updatePlayers(players) {
     const playersList = document.getElementById("players");
-
-    if (!playersList) return;
+    if (!playersList) {
+        return;
+    }
 
     playersList.innerHTML = "";
-
     players.forEach(player => {
-        const li = document.createElement("li");
-
-        li.textContent = player.nickname;
-
-        playersList.appendChild(li);
-    })
+        const item = document.createElement("li");
+        item.textContent = player.nickname +
+            (player.connected === false ? " (desconectado)" : "");
+        playersList.appendChild(item);
+    });
 }
